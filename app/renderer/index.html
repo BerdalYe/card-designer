@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self' data:; connect-src 'self' data: blob:">
+  <title>Card Designer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+      <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fa3ff"/><stop offset="1" stop-color="#2160d8"/></linearGradient></defs>
+        <rect x="2" y="2" width="28" height="28" rx="5" fill="url(#lg)"/>
+        <rect x="9" y="6" width="14" height="20" rx="2" fill="none" stroke="#fff" stroke-width="2"/>
+        <circle cx="13" cy="21" r="1.6" fill="#fff"/><circle cx="19" cy="21" r="1.6" fill="#fff"/>
+        <rect x="12" y="9.5" width="8" height="5" rx=".8" fill="#fff"/>
+      </svg>
+      <span>Card Designer</span>
+    </div>
+
+    <div class="proj">
+      <label class="sr-only" for="projName">Project name</label>
+      <input id="projName" type="text" maxlength="80" placeholder="Project name" spellcheck="false">
+      <span id="saveState" class="chip" aria-live="polite"></span>
+    </div>
+
+    <nav class="actions">
+      <button id="btnUndo" class="icon" title="Undo (Ctrl+Z)" aria-label="Undo"><svg class="ic"><use href="#i-undo"/></svg></button>
+      <button id="btnRedo" class="icon" title="Redo (Ctrl+Y)" aria-label="Redo"><svg class="ic"><use href="#i-redo"/></svg></button>
+      <span class="sep"></span>
+      <button id="btnNew" title="New card (Ctrl+N)">New</button>
+      <button id="btnProjects" title="Open a saved project (Ctrl+O)">Projects</button>
+      <button id="btnSave" title="Save to your Projects folder (Ctrl+S)">Save</button>
+      <button id="btnExport" class="primary" title="Save a PNG to your Exports folder (Ctrl+E)">Export PNG</button>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <aside class="panel" id="panel">
+
+      <section class="group">
+        <header><h2>Card</h2></header>
+        <div class="body">
+          <div class="row">
+            <label class="field grow">Name
+              <input type="text" data-field="name" maxlength="40" spellcheck="false">
+            </label>
+            <label class="field hp">HP
+              <input type="text" data-field="hp" maxlength="5" inputmode="numeric" spellcheck="false">
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section class="group">
+        <header>
+          <h2>Layers</h2>
+          <button id="btnLayersReset" class="small" title="Back to the colours in the PSD, all layers visible">Reset</button>
+        </header>
+        <div class="body layers" id="layerPanel"></div>
+      </section>
+
+      <section class="group">
+        <header><h2>Picture</h2></header>
+        <div class="body">
+          <div class="row">
+            <button id="btnPicture" class="solid">Choose picture…</button>
+            <button id="btnResetArt" title="Centre and fit the picture again">Reset position</button>
+          </div>
+          <label class="field slider">Zoom
+            <div class="range">
+              <input id="artZoom" type="range" min="1" max="5" step="0.01" value="1" disabled>
+              <output id="artZoomOut">100%</output>
+            </div>
+          </label>
+          <p class="hint">Drag the picture on the card to move it, scroll over it to zoom. You can also drop an image file onto the window.</p>
+          <input id="filePicker" type="file" accept="image/*" hidden>
+        </div>
+      </section>
+
+      <section class="group">
+        <header><h2>Attack</h2></header>
+        <div class="body">
+          <div class="field">
+            <span class="lbl">Energy dots</span>
+            <div class="dots" id="dots" role="group" aria-label="Energy dots"></div>
+            <div class="popover" id="dotPop" hidden>
+              <div class="swatches" id="dotSwatches"></div>
+              <button id="dotAll" class="small">Colour all</button>
+              <button id="dotRemove" class="small danger">Remove dot</button>
+            </div>
+          </div>
+          <div class="row">
+            <label class="field grow">Attack name
+              <input type="text" data-field="attackName" maxlength="40" spellcheck="false">
+            </label>
+            <label class="field dmg">Damage
+              <input type="text" data-field="damage" maxlength="6" spellcheck="false">
+            </label>
+          </div>
+          <label class="field">Description
+            <textarea data-field="attackText" rows="3" maxlength="400" spellcheck="true"></textarea>
+          </label>
+        </div>
+      </section>
+
+      <section class="group">
+        <header>
+          <h2>Ability</h2>
+          <label class="switch" title="Show or hide the ability on the card">
+            <input type="checkbox" id="abilityOn" role="switch">
+            <span class="track"></span>
+            <span class="sr-only">Show ability</span>
+          </label>
+        </header>
+        <div class="body" id="abilityFields">
+          <div class="row">
+            <label class="field grow">Ability name
+              <input type="text" data-field="abilityName" maxlength="40" spellcheck="false">
+            </label>
+            <label class="field tag">Tag
+              <input type="text" data-field="abilityTag" maxlength="20" spellcheck="false">
+            </label>
+          </div>
+          <label class="field">Description
+            <textarea data-field="abilityText" rows="4" maxlength="500" spellcheck="true"></textarea>
+          </label>
+        </div>
+      </section>
+
+      <section class="group">
+        <header><h2>Footer</h2></header>
+        <div class="body">
+          <label class="field">Illustrator
+            <input type="text" data-field="illustrator" maxlength="50" spellcheck="false">
+          </label>
+          <label class="field">Copyright
+            <input type="text" data-field="copyright" maxlength="60" spellcheck="false">
+          </label>
+          <label class="field">Set / number
+            <input type="text" data-field="setName" maxlength="40" spellcheck="false">
+          </label>
+          <label class="check">
+            <input type="checkbox" id="justify"> Justify description text
+          </label>
+        </div>
+      </section>
+
+      <div class="folders">
+        <button id="btnOpenProjects" class="link">Open Projects folder</button>
+        <span>·</span>
+        <button id="btnOpenExports" class="link">Open Exports folder</button>
+      </div>
+    </aside>
+
+    <section class="stage" id="stage">
+      <div class="card-wrap" id="cardWrap">
+        <canvas id="card" width="952" height="1332" aria-label="Card preview"></canvas>
+        <div id="hoverBox" hidden></div>
+        <div id="selBox" hidden></div>
+        <div id="editor" class="editor" hidden>
+          <label id="edLabel"></label>
+          <div id="edHost"></div>
+          <small id="edHint"></small>
+        </div>
+      </div>
+      <div class="stage-hint">Click any text on the card to edit it · drag the picture to move it · scroll over it to zoom</div>
+    </section>
+  </main>
+
+  <!-- Projects -->
+  <dialog id="projectsDlg" class="dlg wide">
+    <div class="dlg-head">
+      <h2>Projects</h2>
+      <div class="dlg-tools">
+        <button id="dlgOpenFolder" class="small">Show in Explorer</button>
+        <button id="dlgClose" class="icon" aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button>
+      </div>
+    </div>
+    <p class="path" id="projectsPath"></p>
+    <div class="grid" id="projectGrid"></div>
+    <p class="empty" id="projectsEmpty" hidden>No saved projects yet. Press <b>Save</b> to put the current card here.</p>
+  </dialog>
+
+  <!-- Question -->
+  <dialog id="askDlg" class="dlg">
+    <h2 id="askTitle"></h2>
+    <p id="askMsg"></p>
+    <div class="dlg-buttons" id="askButtons"></div>
+  </dialog>
+
+  <div id="toasts" aria-live="polite"></div>
+
+  <script src="card.js"></script>
+  <script src="storage.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

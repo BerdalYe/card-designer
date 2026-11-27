@@ -1,0 +1,14 @@
+# dependencies and build output
+node_modules/
+dist/
+installer/.tools/
+installer/.wix/
+*.tmp-*
+
+# the original Photoshop template (source design, not needed to build the app)
+template.psd
+
+# local / generated helpers
+.claude/
+tools/layers_preview.png
+__pycache__/

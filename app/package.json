@@ -1,0 +1,24 @@
+{
+  "name": "card-designer",
+  "productName": "Card Designer",
+  "version": "1.0.0",
+  "description": "Simple trading card designer: edit text, energy dots and the picture, then export a PNG.",
+  "main": "main.js",
+  "author": "Card Designer",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "selftest": "electron . --selftest"
+  },
+  "devDependencies": {
+    "@electron/packager": "^18.3.6",
+    "@fontsource-variable/figtree": "^5.3.0",
+    "@fontsource-variable/mulish": "^5.3.0",
+    "@fontsource-variable/nunito-sans": "^5.3.0",
+    "@fontsource/figtree": "^5.2.10",
+    "@fontsource/mulish": "^5.2.7",
+    "@fontsource/nunito-sans": "^5.2.7",
+    "electron": "^45.1.0"
+  }
+}

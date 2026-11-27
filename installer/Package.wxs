@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Card Designer installer (WiX Toolset 5).
+
+  * per-user install: no administrator prompt. The program goes to  %LocalAppData%\Programs\Card Designer
+  * creates   C:\Users\<you>\Card Designer\Projects   and   ...\Card Designer\Exports
+    (the user folder rather than Documents: Windows "Controlled folder access" blocks new apps
+    from writing to Documents. The folders are only removed on uninstall when empty, so your cards are never deleted)
+  * Start Menu + Desktop shortcut, and double-clicking a .cardproj file opens it in the program
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="Card Designer" Manufacturer="Card Designer" Version="1.0.0.0"
+           UpgradeCode="6F3B2A91-4C1D-4E8A-9B57-2D1A7C3E5F10" Scope="perUser" Language="1033">
+
+    <SummaryInformation Description="Card Designer - edit the text, energy dots and picture on your cards and export them as PNG." />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Card Designer is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="AppIcon.ico" SourceFile="..\app\build\icon.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+    <Property Id="ARPCOMMENTS" Value="Simple trading card designer" />
+
+    <!-- where things go -->
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="UserPrograms" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="Card Designer" />
+      </Directory>
+    </StandardDirectory>
+    <!-- the user's profile folder (C:\Users\<you>), taken from the USERPROFILE environment variable -->
+    <Directory Id="USERPROFILEDIR">
+      <Directory Id="DocsRoot" Name="Card Designer">
+        <Directory Id="ProjectsDir" Name="Projects" />
+        <Directory Id="ExportsDir" Name="Exports" />
+      </Directory>
+    </Directory>
+    <SetDirectory Id="USERPROFILEDIR" Value="[%USERPROFILE]" />
+
+    <Feature Id="Main" Title="Card Designer" Level="1">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentRef Id="Shortcuts" />
+      <ComponentRef Id="UserFolders" />
+      <ComponentRef Id="FileAssociation" />
+    </Feature>
+
+    <!-- the program files (everything in the packaged folder) -->
+    <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
+      <Files Include="$(var.SourceDir)\**" />
+    </ComponentGroup>
+
+    <!-- the Card Designer folders in the user's profile -->
+    <Component Id="UserFolders" Directory="DocsRoot" Guid="*">
+      <RegistryValue Root="HKCU" Key="Software\Card Designer" Name="Folders" Type="integer" Value="1" KeyPath="yes" />
+      <CreateFolder Directory="DocsRoot" />
+      <CreateFolder Directory="ProjectsDir" />
+      <CreateFolder Directory="ExportsDir" />
+      <RemoveFolder Id="RemoveProjects" Directory="ProjectsDir" On="uninstall" />
+      <RemoveFolder Id="RemoveExports" Directory="ExportsDir" On="uninstall" />
+      <RemoveFolder Id="RemoveDocsRoot" Directory="DocsRoot" On="uninstall" />
+    </Component>
+
+    <!-- shortcuts -->
+    <Component Id="Shortcuts" Directory="INSTALLFOLDER" Guid="*">
+      <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="Card Designer"
+                Description="Design trading cards" Target="[INSTALLFOLDER]Card Designer.exe"
+                WorkingDirectory="INSTALLFOLDER" Icon="AppIcon.ico" />
+      <Shortcut Id="DesktopShortcut" Directory="DesktopFolder" Name="Card Designer"
+                Description="Design trading cards" Target="[INSTALLFOLDER]Card Designer.exe"
+                WorkingDirectory="INSTALLFOLDER" Icon="AppIcon.ico" />
+      <RegistryValue Root="HKCU" Key="Software\Card Designer" Name="Shortcuts" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <!-- double-click a .cardproj file to open it -->
+    <Component Id="FileAssociation" Directory="INSTALLFOLDER" Guid="*">
+      <RegistryKey Root="HKCU" Key="Software\Classes\.cardproj">
+        <RegistryValue Type="string" Value="CardDesigner.Project" />
+      </RegistryKey>
+      <RegistryKey Root="HKCU" Key="Software\Classes\CardDesigner.Project">
+        <RegistryValue Type="string" Value="Card Designer project" />
+        <RegistryKey Key="DefaultIcon">
+          <RegistryValue Type="string" Value="[INSTALLFOLDER]Card Designer.exe,0" />
+        </RegistryKey>
+        <RegistryKey Key="shell\open\command">
+          <RegistryValue Type="string" Value="&quot;[INSTALLFOLDER]Card Designer.exe&quot; &quot;%1&quot;" />
+        </RegistryKey>
+      </RegistryKey>
+      <RegistryValue Root="HKCU" Key="Software\Card Designer" Name="FileAssociation" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <!-- installer window: welcome + licence, progress, "start the program" on the last page -->
+    <WixVariable Id="WixUILicenseRtf" Value="license.rtf" />
+    <WixVariable Id="WixUIDialogBmp" Value="dialog.bmp" />
+    <WixVariable Id="WixUIBannerBmp" Value="banner.bmp" />
+    <ui:WixUI Id="WixUI_Minimal" />
+
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Start Card Designer" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <CustomAction Id="LaunchApp" Directory="INSTALLFOLDER" ExeCommand="&quot;[INSTALLFOLDER]Card Designer.exe&quot;"
+                  Execute="immediate" Impersonate="yes" Return="asyncNoWait" />
+    <UI>
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchApp"
+               Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed" />
+    </UI>
+  </Package>
+</Wix>
