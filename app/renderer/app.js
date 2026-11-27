@@ -432,7 +432,7 @@
     { key: 'text', label: 'Text & dots', sub: 'all text, energy dots, ability badge', kind: 'locked' },
     { key: 'bars', label: 'Bars', sub: 'title bar, HP bubble, footer bar', kind: 'color', none: 'Follows background' },
     { key: 'frame', label: 'Frame + border', sub: 'outer border, picture frame', kind: 'color', none: 'Follows background' },
-    { key: 'holo', label: 'Rainbow holo overlay', sub: 'noise gradient, Overlay', kind: 'holo' },
+    { key: 'holo', label: 'Rainbow holo overlay', sub: 'background only (noise gradient)', kind: 'holo' },
     { key: 'bg', label: 'Background colour', sub: 'Layer 2 (cloud texture)', kind: 'base', none: 'Original' },
   ];
   let originals = null;

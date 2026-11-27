@@ -9,7 +9,7 @@
   * Start Menu + Desktop shortcut, and double-clicking a .cardproj file opens it in the program
 -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
-  <Package Name="Card Designer" Manufacturer="Card Designer" Version="1.0.0.0"
+  <Package Name="Card Designer" Manufacturer="Card Designer" Version="1.0.1.0"
            UpgradeCode="6F3B2A91-4C1D-4E8A-9B57-2D1A7C3E5F10" Scope="perUser" Language="1033">
 
     <SummaryInformation Description="Card Designer - edit the text, energy dots and picture on your cards and export them as PNG." />

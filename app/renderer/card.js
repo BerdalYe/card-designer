@@ -264,6 +264,7 @@
 
     // holo colour adjustments: hue rotation matrix (as CSS hue-rotate), colourfulness, contrast, brightness
     const fxOn = !isDefaultFx(fx);
+    const holoEdited = fxOn || op !== 1;
     const th = (fx.hue || 0) * Math.PI / 180, cs = Math.cos(th), sn = Math.sin(th);
     const HM = [0.213 + cs * 0.787 - sn * 0.213, 0.715 - cs * 0.715 - sn * 0.715, 0.072 - cs * 0.072 + sn * 0.928,
       0.213 - cs * 0.213 + sn * 0.143, 0.715 + cs * 0.285 + sn * 0.140, 0.072 - cs * 0.072 - sn * 0.283,
@@ -304,11 +305,17 @@
         for (let ch = 0; ch < 3; ch++) na[ch] = na[ch] < 0 ? 0 : na[ch] > 1 ? 1 : na[ch];
       } else { na[0] = nb[0]; na[1] = nb[1]; na[2] = nb[2]; }
 
+      // The holo opacity / eye / effects only change the background: inside the bars and the frame the holo stays
+      // as in the PSD (bm = how much of this pixel is background, from the bar and frame shapes).
+      const bm = holoEdited ? 1 - (M[p] > M[p + 1] ? M[p] : M[p + 1]) / 255 : 1;
       for (let ch = 0; ch < 3; ch++) {
-        // the edit is applied as a change of the holo, so bars and frame keep their own shading on top of it
+        const lv = l[ch], keep = (1 - A_HOLO) * lv + A_HOLO * blendHolo(0, lv, N[q + ch]) + R[q + ch];
+        if (bm <= 0) { o[ch] = keep; continue; }
+        // the edit is applied as a change of the holo, so the background keeps the PSD's fine structure
         let nv = N[q + ch] + na[ch] - nb[ch];
         nv = nv < 0 ? 0 : nv > 1 ? 1 : nv;
-        o[ch] = (1 - a) * l[ch] + a * blendHolo(mode, l[ch], nv) + R[q + ch];
+        const edited = (1 - a) * lv + a * blendHolo(mode, lv, nv) + R[q + ch];
+        o[ch] = keep + (edited - keep) * bm;
       }
       const hb = off.bars ? Hd[p] / 255 : 0, hf = off.frame ? Hd[p + 1] / 255 : 0;
       const hh = hb > hf ? hb : hf;

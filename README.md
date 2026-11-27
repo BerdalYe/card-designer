@@ -1,10 +1,10 @@
-﻿# Card Designer
+# Card Designer
 
 A small Windows program for editing trading cards built on `template.psd`: click any text on the card (or use the
 form on the left) to edit it, add/colour the energy dots, drop in a picture, then **Export PNG**.
 The card layout itself is fixed - it is your PSD's frame, holo background, ability badge and shadows.
 
-**Download:** get `CardDesigner-1.0.0.msi` from the [Releases](../../releases) page and double-click it. Per-user install, no administrator prompt. Windows may say "Windows protected your PC" because the installer isn't code-signed: click **More info** then **Run anyway**.
+**Download:** get `CardDesigner-1.0.1.msi` from the [Releases](../../releases) page and double-click it. Per-user install, no administrator prompt. Windows may say "Windows protected your PC" because the installer isn't code-signed: click **More info** then **Run anyway**.
 
 | What | Where |
 | --- | --- |
